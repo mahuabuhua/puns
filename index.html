@@ -393,14 +393,17 @@
                 const progress = JSON.parse(savedProgress);
                 answeredPuzzles = progress.answeredPuzzles || [];
                 score = progress.score || 0;
+                currentLevel = progress.currentLevel || 1;
                 scoreEl.textContent = score;
+                currentLevelEl.textContent = currentLevel;
             }
         }
 
         function saveProgress() {
             const progress = {
                 answeredPuzzles: answeredPuzzles,
-                score: score
+                score: score,
+                currentLevel: currentLevel
             };
             localStorage.setItem('homophoneGameProgress', JSON.stringify(progress));
         }
@@ -479,6 +482,8 @@
                 scoreEl.textContent = score;
                 
                 answeredPuzzles.push(currentPuzzle.answer);
+                currentLevel++;
+                currentLevelEl.textContent = currentLevel;
                 saveProgress();
                 
                 showResult(`🎉 正确！答案是"${correctAnswer}"`, 'success');
@@ -486,8 +491,6 @@
                 setTimeout(() => {
                     hintsUsed = 0;
                     hintsUsedEl.textContent = hintsUsed;
-                    currentLevel++;
-                    currentLevelEl.textContent = currentLevel;
                     loadPuzzle();
                 }, 2000);
             } else {
@@ -510,6 +513,7 @@
         function showResult(message, type) {
             resultMessage.textContent = message;
             resultMessage.className = 'result-message ' + type;
+            resultMessage.style.display = 'block';
         }
 
         function endGame() {
