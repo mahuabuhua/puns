@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>谐音梗挑战</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .game-container {
+            width: 100%;
+            max-width: 400px;
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-around;
+            background: #f0f0f0;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .score-item {
+            text-align: center;
+        }
+
+        .score-item span {
+            display: block;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .score-item strong {
+            display: block;
+            font-size: 24px;
+            color: #667eea;
+            font-weight: bold;
+        }
+
+        .image-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .image-box {
+            flex: 1;
+            aspect-ratio: 4/3;
+            background: #f5f5f5;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            border: 3px solid #667eea;
+            transition: transform 0.3s ease;
+            overflow: hidden;
+        }
+
+        .image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 12px;
+        }
+
+        .image-box:hover {
+            transform: scale(1.05);
+        }
+
+        .hint-text {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 10px;
+        }
+
+        .input-section {
+            margin-bottom: 20px;
+        }
+
+        .input-section label {
+            display: block;
+            color: #333;
+            font-size: 16px;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .input-section input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-section input:focus {
+            border-color: #667eea;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-hint {
+            background: #ffd700;
+            color: #333;
+        }
+
+        .btn-hint:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .result-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            display: none;
+        }
+
+        .result-message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .result-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .result-message.hint {
+            background: #fff3cd;
+            color: #856404;
+            display: block;
+        }
+
+        .game-over {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .game-over h2 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+
+        .game-over p {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .game-over .btn-restart {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        .game-over .btn-reset {
+            background: #dc3545;
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            margin: 10px;
+        }
+
+        @media (max-width: 360px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .image-box {
+                font-size: 50px;
+            }
+
+            .btn {
+                font-size: 16px;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container" id="gameContainer">
+        <div class="header">
+            <h1>🎭 谐音梗挑战</h1>
+        </div>
+
+        <div class="score-board">
+            <div class="score-item">
+                <span>当前关卡</span>
+                <strong id="currentLevel">1</strong>
+            </div>
+            <div class="score-item">
+                <span>得分</span>
+                <strong id="score">0</strong>
+            </div>
+            <div class="score-item">
+                <span>提示次数</span>
+                <strong id="hintsUsed">0</strong>
+            </div>
+        </div>
+
+        <div class="image-container">
+            <div class="image-box" id="image1">🐟</div>
+            <div class="image-box" id="image2">🐔</div>
+        </div>
+
+        <div class="hint-text" id="hintText">
+            这两个物品组合在一起，会形成什么谐音梗呢？
+        </div>
+
+        <div class="input-section">
+            <label for="answerInput">请输入你的答案：</label>
+            <input type="text" id="answerInput" placeholder="输入谐音梗答案" autocomplete="off">
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-submit" id="submitBtn">提交答案</button>
+            <button class="btn btn-hint" id="hintBtn">💡 提示</button>
+        </div>
+
+        <div class="result-message" id="resultMessage"></div>
+    </div>
+
+    <div class="game-over" id="gameOver">
+        <h2>🎉 游戏结束！</h2>
+        <p>你的最终得分：<strong id="finalScore">0</strong></p>
+        <p>通关关卡：<strong id="finalLevel">0</strong></p>
+        <button class="btn-restart" id="restartBtn">重新开始</button>
+        <button class="btn-reset" id="resetBtn">重置进度</button>
+    </div>
+
+    <script>
+        let imagePuzzles = [];
+        let currentLevel = 1;
+        let score = 0;
+        let hintsUsed = 0;
+        let currentPuzzle = null;
+        let answeredPuzzles = [];
+
+        // 图片提示信息映射
+        const imageHints = {
+            '九牛二虎': '形容很大的力气',
+            '九霄云外': '形容远得无影无踪',
+            '二维码': '一种条码',
+            '二胡': '一种乐器',
+            '京东': '电商平台',
+            '冰壶': '冬季运动项目',
+            '凤凰传奇': '音乐组合',
+            '北京': '中国首都',
+            '卡哇伊': '可爱',
+            '压马路': '散步',
+            '厨师': '做饭的人',
+            '口腔溃疡': '口腔疾病',
+            '外卖': '送餐服务',
+            '大蒜': '调味品',
+            '射击': '体育运动',
+            '小鸟依人': '形容少女娇小可爱',
+            '巧克力': '甜品',
+            '当归': '中药材',
+            '必杀技': '绝招',
+            '恋爱脑': '恋爱至上',
+            '恭喜发财': '祝福语',
+            '战斗机': '军事装备',
+            '摄像机': '拍摄设备',
+            '毕加索': '画家',
+            '沈阳': '城市名',
+            '沙发': '家具',
+            '沙琪玛': '零食',
+            '油烟机': '厨房电器',
+            '浴巾': '洗浴用品',
+            '火腿肠': '食品',
+            '烤鸭': '美食',
+            '热狗': '快餐',
+            '爆米花': '零食',
+            '珍珠奶茶': '饮品',
+            '班味': '上班的感觉',
+            '画饼充饥': '比喻用空想来安慰自己',
+            '白灼虾': '粤菜',
+            '益生菌': '有益菌',
+            '知道了': '明白',
+            '纪梵希': '奢侈品牌',
+            '肠炎宁': '药品',
+            '胜券在握': '有把握',
+            '茶叶蛋': '小吃',
+            '蜘蛛侠': '超级英雄',
+            '西游记': '古典小说',
+            '谈笑风生': '有说有笑',
+            '路由器': '网络设备',
+            '避雷': '避免风险',
+            '马上有钱': '祝福语',
+            '马拉松': '长跑',
+            '马赛克': '图像处理',
+            '鸡哔你': '网络用语'
+        };
+
+        const gameContainer = document.getElementById('gameContainer');
+        const gameOver = document.getElementById('gameOver');
+        const image1 = document.getElementById('image1');
+        const image2 = document.getElementById('image2');
+        const hintText = document.getElementById('hintText');
+        const answerInput = document.getElementById('answerInput');
+        const submitBtn = document.getElementById('submitBtn');
+        const hintBtn = document.getElementById('hintBtn');
+        const resultMessage = document.getElementById('resultMessage');
+        const currentLevelEl = document.getElementById('currentLevel');
+        const scoreEl = document.getElementById('score');
+        const hintsUsedEl = document.getElementById('hintsUsed');
+        const finalScoreEl = document.getElementById('finalScore');
+        const finalLevelEl = document.getElementById('finalLevel');
+        const restartBtn = document.getElementById('restartBtn');
+        const resetBtn = document.getElementById('resetBtn');
+
+        function loadProgress() {
+            const savedProgress = localStorage.getItem('homophoneGameProgress');
+            if (savedProgress) {
+                const progress = JSON.parse(savedProgress);
+                answeredPuzzles = progress.answeredPuzzles || [];
+                score = progress.score || 0;
+                scoreEl.textContent = score;
+            }
+        }
+
+        function saveProgress() {
+            const progress = {
+                answeredPuzzles: answeredPuzzles,
+                score: score
+            };
+            localStorage.setItem('homophoneGameProgress', JSON.stringify(progress));
+        }
+
+        function resetProgress() {
+            localStorage.removeItem('homophoneGameProgress');
+            answeredPuzzles = [];
+            score = 0;
+            currentLevel = 1;
+            scoreEl.textContent = score;
+            currentLevelEl.textContent = currentLevel;
+            gameContainer.style.display = 'block';
+            gameOver.style.display = 'none';
+            initializePuzzles();
+            loadPuzzle();
+        }
+
+        function initializePuzzles() {
+            const imageFiles = [
+                '九牛二虎.jpg', '九霄云外.jpg', '二维码.jpg', '二胡.jpg', '京东.jpg',
+                '冰壶.jpg', '凤凰传奇.jpg', '北京.jpg', '卡哇伊.jpg', '压马路.jpg',
+                '厨师.jpg', '口腔溃疡.jpg', '外卖.jpg', '大蒜.jpg', '射击.jpg',
+                '小鸟依人.jpg', '巧克力.jpg', '当归.jpg', '必杀技.jpg', '恋爱脑.jpg',
+                '恭喜发财.jpg', '战斗机.jpg', '摄像机.jpg', '毕加索.jpg', '沈阳.jpg',
+                '沙发.jpg', '沙琪玛.jpg', '油烟机.jpg', '浴巾.jpg', '火腿肠.jpg',
+                '烤鸭.jpg', '热狗.jpg', '爆米花.jpg', '珍珠奶茶.jpg', '班味.jpg',
+                '画饼充饥.jpg', '白灼虾.jpg', '益生菌.jpg', '知道了.jpg', '纪梵希.jpg',
+                '肠炎宁.jpg', '胜券在握.jpg', '茶叶蛋.jpg', '蜘蛛侠.jpg', '西游记.jpg',
+                '谈笑风生.jpg', '路由器.jpg', '避雷.jpg', '马上有钱.jpg', '马拉松.jpg',
+                '马赛克.jpg', '鸡哔你.jpg'
+            ];
+
+            imagePuzzles = imageFiles.map((filename) => {
+                const answer = filename.replace('.jpg', '');
+                return {
+                    imagePath: `image/${filename}`,
+                    answer: answer,
+                    hint: imageHints[answer] || '请根据图片内容猜测'
+                };
+            });
+        }
+
+        function loadPuzzle() {
+            let availablePuzzles = imagePuzzles.filter((puzzle) => 
+                !answeredPuzzles.includes(puzzle.answer)
+            );
+
+            if (availablePuzzles.length === 0) {
+                endGame();
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * availablePuzzles.length);
+            currentPuzzle = availablePuzzles[randomIndex];
+
+            image1.innerHTML = `<img src="${currentPuzzle.imagePath}">`;
+            image2.style.display = 'none';
+            hintText.textContent = '请根据图片内容猜测答案';
+            answerInput.value = '';
+            resultMessage.style.display = 'none';
+            answerInput.focus();
+        }
+
+        function checkAnswer() {
+            const userAnswer = answerInput.value.trim();
+            const correctAnswer = currentPuzzle.answer;
+            
+            if (!userAnswer) {
+                showResult('请输入答案！', 'error');
+                return;
+            }
+
+            if (userAnswer === correctAnswer) {
+                const points = 100 - (hintsUsed * 20);
+                score += Math.max(points, 20);
+                scoreEl.textContent = score;
+                
+                answeredPuzzles.push(currentPuzzle.answer);
+                saveProgress();
+                
+                showResult(`🎉 正确！答案是"${correctAnswer}"`, 'success');
+                
+                setTimeout(() => {
+                    hintsUsed = 0;
+                    hintsUsedEl.textContent = hintsUsed;
+                    currentLevel++;
+                    currentLevelEl.textContent = currentLevel;
+                    loadPuzzle();
+                }, 2000);
+            } else {
+                showResult('❌ 答案不对，再想想...', 'error');
+            }
+        }
+
+        function showHint() {
+            if (hintsUsed >= 3) {
+                showResult('💡 提示次数已用完！', 'hint');
+                return;
+            }
+
+            hintsUsed++;
+            hintsUsedEl.textContent = hintsUsed;
+            hintText.textContent = currentPuzzle.hint;
+            showResult(`💡 提示：${currentPuzzle.hint}`, 'hint');
+        }
+
+        function showResult(message, type) {
+            resultMessage.textContent = message;
+            resultMessage.className = 'result-message ' + type;
+        }
+
+        function endGame() {
+            gameContainer.style.display = 'none';
+            gameOver.style.display = 'block';
+            finalScoreEl.textContent = score;
+            finalLevelEl.textContent = answeredPuzzles.length;
+        }
+
+        function restartGame() {
+            gameContainer.style.display = 'block';
+            gameOver.style.display = 'none';
+            loadPuzzle();
+        }
+
+        submitBtn.addEventListener('click', checkAnswer);
+        hintBtn.addEventListener('click', showHint);
+        restartBtn.addEventListener('click', restartGame);
+        resetBtn.addEventListener('click', resetProgress);
+
+        answerInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                checkAnswer();
+            }
+        });
+
+        initializePuzzles();
+        loadProgress();
+        loadPuzzle();
+    </script>
+</body>
+</html>
